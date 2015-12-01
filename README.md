@@ -11,29 +11,20 @@ The container uses M character mode for byte-oriented puzzle input.
 
 ## Run a routine
 
-Install Docker Engine or Docker Desktop with the Compose plugin, then run these commands from the repository root:
+Install Docker Engine or Docker Desktop with the Compose plugin. Build the image from the repository root and try Day 1 with a sample input.
 
 ```sh
 docker compose build
-docker compose run --rm m -run main
+printf '(())\n' | docker compose run --rm -T m -run part1
 ```
 
-The starter in `day01/main.m` prints the runtime version and `Advent of Code 2015 - Day 01`.
-Replace it with your solution. GT.M compiles routines when you run them.
+Each routine reads puzzle input from standard input and prints one answer.
+The sample prints `0`. GT.M compiles routines when you run them.
 
-To pass puzzle input through standard input, use:
-
-```sh
-docker compose run --rm -T m -run main < day01/input.txt
-```
-
-The starter does not read input yet. Add a `read` command to your solution before using this form.
-
-Keep each day's routines and input files in its own directory.
-After adding `day02/main.m`, run that day with:
+Save your input in the day's directory. Select the day with `--workdir` and the part with `-run part1` or `-run part2`.
 
 ```sh
-docker compose run --rm --workdir /work/day02 m -run main
+docker compose run --rm -T --workdir /work/day01 m -run part1 < day01/input.txt
 ```
 
 The working directory also controls relative file paths opened by your routines.
@@ -48,7 +39,6 @@ At the `GTM>` prompt, enter:
 
 ```text
 write $zversion,!
-do ^main
 halt
 ```
 
@@ -61,7 +51,7 @@ The image runs as a non-root user and needs no host M installation.
 Each container initializes its own temporary database for M globals.
 Compiled objects and database files stay inside the container and disappear when you remove it with `--rm`.
 Containers do not share globals. Keep puzzle inputs in files in your checkout.
-To save answers, redirect standard output to a host file with `docker compose run --rm -T m -run main > day01/output.txt`.
+To save answers, redirect standard output to a host file with `docker compose run --rm -T m -run part1 < day01/input.txt > day01/output.txt`.
 The runtime container has no network access.
 
 The image uses the historical Linux x86-64 runtime, so Compose selects `linux/amd64`.
@@ -71,5 +61,5 @@ If an existing Linux login session lacks your configured Docker group, refresh t
 
 ```sh
 sg docker -c 'docker compose build'
-sg docker -c 'docker compose run --rm m -run main'
+sg docker -c 'docker compose run --rm -T m -run part1 < day01/input.txt'
 ```
