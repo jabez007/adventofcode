@@ -14,16 +14,20 @@ Microsoft's release metadata also lists Windows and macOS downloads.
 On Linux, this historical SDK needs OpenSSL 1.0.x and compatible ICU libraries.
 Use a compatible environment when those libraries are unavailable on your host.
 
-From the repository root, run:
+## Run a puzzle
+
+Each day has one console project. Pass the part number after `--` and redirect the puzzle input to standard input.
+Run the Day 1 example from the repository root.
 
 ```sh
 dotnet --version
 dotnet restore day01/Day01.csproj
 dotnet build day01/Day01.csproj --no-restore
-dotnet run --project day01/Day01.csproj --no-build
+dotnet run --project day01/Day01.csproj --no-build -- 1 < day01/part1.example.txt
 ```
 
-`dotnet --version` must report `2.1.3`.
-The starter prints `Advent of Code 2017 - Day 01`. Replace it with your solution.
-Keep each day's console project in its own directory, such as `day01/Day01.csproj`.
-Copy the starter project for each new day and retain its `LangVersion` and `TargetFramework` values.
+`dotnet --version` must report `2.1.3`. The example prints `3`.
+
+Each part has a C# source file, a Markdown explanation, and a labeled example input.
+See [Day 1, Part 1](day01/part1.md) for the puzzle rules and expected result.
+To use your own input, replace the example path with your input file.
