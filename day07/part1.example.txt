@@ -1,0 +1,6 @@
+leaf (4)
+base (7) -> left, middle, right
+middle (3) -> leaf, twig
+left (10)
+twig (4)
+right (10)
