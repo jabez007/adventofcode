@@ -1,0 +1,4 @@
+x inc 8 if y == 0
+y dec -3 if x >= 8
+x dec 10 if y != 0
+y inc 6 if x > 0
