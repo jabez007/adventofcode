@@ -19,11 +19,19 @@ npm --version
 npm ci
 npm run typecheck
 npm run build
-npm start
+npm start < day01/part1.example.txt
 ```
 
 The version commands must report `v12.14.0` and `6.13.4`.
-The starter prints `Advent of Code 2019 - Day 01`. Replace it with your solution.
-Keep each day's TypeScript files in its own directory, such as `day01/main.ts`.
-`npm run build` compiles all day directories into `dist/`.
-Run another day with `node dist/day02/main.js` after adding and compiling it.
+The Day 1 example prints `34241`.
+
+## Run a puzzle
+
+Each part reads standard input and prints its answer. The [Day 1 explanation](day01/part1.md) includes the rules and a labeled example.
+Run `npm run build` after editing TypeScript files. Then choose a day and part under `dist/`.
+
+```sh
+node dist/day01/part1.js < day01/part1.example.txt
+```
+
+To use your own puzzle input, replace the example path with your input file.
