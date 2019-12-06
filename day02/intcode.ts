@@ -60,6 +60,22 @@ export class Intcode {
                     this.ip += 2;
                     return output;
                 }
+                case 5:
+                case 6: {
+                    const nonzero = this.parameter(1) !== 0;
+                    const jump = opcode === 5 ? nonzero : !nonzero;
+                    this.ip = jump ? this.parameter(2) : this.ip + 3;
+                    break;
+                }
+                case 7:
+                case 8: {
+                    const a = this.parameter(1);
+                    const b = this.parameter(2);
+                    const result = opcode === 7 ? a < b : a === b;
+                    this.write(this.read(this.ip + 3), Number(result));
+                    this.ip += 4;
+                    break;
+                }
                 case 99: return undefined;
                 default: throw new Error("Unknown opcode " + opcode);
             }
