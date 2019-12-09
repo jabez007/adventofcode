@@ -5,25 +5,34 @@ export function parseProgram(text: string): number[] {
 export class Intcode {
     private readonly memory: number[];
     private ip = 0;
+    private relativeBase = 0;
 
     constructor(program: number[]) {
         this.memory = program.slice();
     }
 
     read(address: number): number {
+        if (address < 0) throw new RangeError("Negative memory address");
         return this.memory[address] ?? 0;
     }
 
     write(address: number, value: number): void {
+        if (address < 0) throw new RangeError("Negative memory address");
+        if (!Number.isSafeInteger(value)) throw new RangeError("Inexact Intcode value");
         this.memory[address] = value;
     }
 
-    private parameter(offset: number): number {
+    private address(offset: number, writing = false): number {
         const mode = Math.floor(this.read(this.ip) / 10 ** (offset + 1)) % 10;
-        const value = this.read(this.ip + offset);
-        if (mode === 0) return this.read(value);
-        if (mode === 1) return value;
-        throw new Error("Unknown parameter mode " + mode);
+        const slot = this.ip + offset;
+        if (mode === 0) return this.read(slot);
+        if (mode === 1 && !writing) return slot;
+        if (mode === 2) return this.relativeBase + this.read(slot);
+        throw new Error("Invalid parameter mode " + mode);
+    }
+
+    private parameter(offset: number): number {
+        return this.read(this.address(offset));
     }
 
     run(...inputs: number[]): number[] {
@@ -44,14 +53,14 @@ export class Intcode {
                 case 2: {
                     const a = this.parameter(1);
                     const b = this.parameter(2);
-                    this.write(this.read(this.ip + 3), opcode === 1 ? a + b : a * b);
+                    this.write(this.address(3, true), opcode === 1 ? a + b : a * b);
                     this.ip += 4;
                     break;
                 }
                 case 3: {
                     const input = inputs.shift();
                     if (input === undefined) throw new Error("Missing Intcode input");
-                    this.write(this.read(this.ip + 1), input);
+                    this.write(this.address(1, true), input);
                     this.ip += 2;
                     break;
                 }
@@ -72,10 +81,14 @@ export class Intcode {
                     const a = this.parameter(1);
                     const b = this.parameter(2);
                     const result = opcode === 7 ? a < b : a === b;
-                    this.write(this.read(this.ip + 3), Number(result));
+                    this.write(this.address(3, true), Number(result));
                     this.ip += 4;
                     break;
                 }
+                case 9:
+                    this.relativeBase += this.parameter(1);
+                    this.ip += 2;
+                    break;
                 case 99: return undefined;
                 default: throw new Error("Unknown opcode " + opcode);
             }
